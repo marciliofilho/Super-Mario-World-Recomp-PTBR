@@ -26,7 +26,7 @@ set_property(SOURCE src/smw_renderer.c APPEND PROPERTY COMPILE_DEFINITIONS
 # netplay game version. The MSVC .sln plumbs this through SnesRecompBuildVersion
 # (src/smw.vcxproj); the CMake path needs its own knob or a release build ships
 # stamped "dev" and user crash reports cannot be tied to an actual release.
-set(SNESRECOMP_BUILD_VERSION "dev" CACHE STRING
+set(SNESRECOMP_BUILD_VERSION "0.15.14" CACHE STRING
     "Version reported in crash diagnostics and network metadata")
 option(SNESRECOMP_ENABLE_BENCHMARK_PHASES
     "Enable coarse benchmark phase timings in finite benchmark mode" OFF)
@@ -40,6 +40,10 @@ set(SNESRECOMP_ENABLE_MODS ON CACHE BOOL
 
 set(SNESRECOMP_ROOT "${CMAKE_SOURCE_DIR}/snesrecomp" CACHE PATH
     "Path to the snesrecomp checkout used by this game")
+set(SNESRECOMP_FRAME_IMPL "HLE" CACHE STRING "Native frame provider")
+set(SNESRECOMP_EXECUTION_DEFAULT "force" CACHE STRING "Native execution policy")
+set(SNESRECOMP_APU_TIME_IMPL "NATIVE" CACHE STRING "Native audio timing provider")
+set(SNESRECOMP_DSP_MIX_IMPL "NATIVE" CACHE STRING "Native audio mixing provider")
 include(${SNESRECOMP_ROOT}/runner/runner.cmake)
 if(SNESRECOMP_ENABLE_LUA AND NOT TARGET snesrecomp_lua)
     message(FATAL_ERROR "SNESRECOMP_ENABLE_LUA requires snesrecomp with Lua bridge support")
@@ -316,6 +320,8 @@ set_property(SOURCE src/smw_replay.c APPEND PROPERTY COMPILE_DEFINITIONS
     SMW_REPLAY_REVISION="${SMW_REPLAY_REVISION}" SMW_REPLAY_ENGINE="${SMW_REPLAY_ENGINE}"
     SMW_REPLAY_TARGET="${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}-${CMAKE_C_COMPILER_ID}-${CMAKE_C_COMPILER_VERSION}-${CMAKE_BUILD_TYPE}")
 
+if(EXISTS "${RECOMP_UI_ROOT}/tools/input_report.c" AND
+   EXISTS "${RECOMP_UI_ROOT}/src/common/launcher_input_report.c")
 add_executable(smw-controller-report
     "${RECOMP_UI_ROOT}/tools/input_report.c"
     "${RECOMP_UI_ROOT}/src/common/launcher_input_report.c")
@@ -332,4 +338,7 @@ else()
 endif()
 if(MINGW)
     target_link_options(smw-controller-report PRIVATE -static)
+endif()
+else()
+    message(STATUS "Current recomp-ui does not provide the optional controller-report tool")
 endif()
