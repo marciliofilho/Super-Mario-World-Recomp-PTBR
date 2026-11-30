@@ -527,3 +527,67 @@ rewind, overlay keys, dispatch e PPU). O mod
 `super-mario-world.developer.diagnostics` passa a vir **ligado por padrao** em
 perfis novos; o `state.toml` entregue no pacote forca `recording = false`, e
 nenhuma gravacao e ativada sem o usuario mexer no launcher.
+
+---
+
+## 17. Sincronizacao com o upstream v0.15.14
+
+* Data: 30/11/2026.
+* Merge `5e61fab` do upstream **v0.15.14** (28 commits, incluindo 0.15.12 e
+  0.15.13) no branch `ptbr`.
+* Submodulos: `snesrecomp` `4348bdb` -> `5361c53` (+79 commits) e `recomp-ui`
+  `2816a54` -> `c5ed585` (+253). O framework passou a trazer os cores
+  compartilhados `recomp-mod-core`, `recomp-persistence-core`,
+  `recomp-diagnostics-core` e `recomp-input-core`.
+* Tag de seguranca: `pre-sync-20261130-0954`.
+* Release: `v0.15.14-ptbr` (zip 7,48 MB, sem capa do launcher).
+* Validacao: build completo, boot headless e `--benchmark 300` -> ~390 fps.
+
+### 17.1 Conflitos resolvidos
+
+* `recomp/funcs.h` (modify/delete): mantido **removido**. O arquivo e gerado
+  pelo regen e continua no `.gitignore`.
+* `src/main.c`: mantida a inicializacao de mods do port, que passa o SHA da ROM
+  traduzida e trata a indisponibilidade como **nao fatal** (o upstream passou a
+  exigir a ROM stock e abortar). O helper novo `SmwInitializeModCatalog`
+  permanece no repositorio, sem uso neste port.
+
+### 17.2 Pipeline de geracao unificado
+
+`tools/regen.sh` virou um wrapper de `snesrecomp/tools/regen_project.sh`;
+`--stock --no-tests` continua valido. A identidade da ROM agora vem de
+`rom_identity.txt`, que neste fork declara a ROM traduzida:
+
+```
+rom_file = smw.sfc
+expected_crc32 = 82B20638
+expected_sha256 = f0bb0f40...46dfa
+```
+
+O `recomp-persistence-core` exige **ZLIB >= 1.2.9**. Como nao ha vcpkg no
+ambiente, foi compilada uma zlib estatica em `C:\smw-deps\zlib-install`
+(zlib 1.3.1, VS 2022 x64) e o `build.ps1` ganhou o parametro `-ZlibRoot`
+(padrao nesse caminho), configurando `CMAKE_PREFIX_PATH` e
+`ZLIB_USE_STATIC_LIBS=ON`. O executavel nao depende de `zlib.dll`.
+
+### 17.3 Falcon multi-dono e hooks de co-op LLE
+
+O upstream passou a aplicar `FALCON-STEP-CRUSH` nos 4 donos emitidos de
+`$00:E9FB` (`expected_matches = 4`). O `apply_overrides.py` deste fork agora:
+
+* aceita `func_match` como tupla (`_patch_owners`/`block_owner_matches`);
+* ignora o patch somente quando **todos** os donos sao exclusivos do
+  interpretador (`interpreter_only_patches`);
+* ajusta a contagem esperada para os donos AOT (`aot_owner_count`).
+
+O `apply_coop_hooks.py` passou a aceitar sitios cuja linha de dispatch e
+all-NULL, usando `interpreted_coverage`. Nesta ROM, **17 hooks** ficaram
+LLE-covered e sao atendidos pelo mesmo observador de `coop_hooks.def` no
+interpretador; o build lista os waivers. Os 8 `COOP_HOOK_INSIDE` continuam
+presentes.
+
+### 17.4 Mudancas de gameplay do upstream
+
+Plataformas giratorias, crusher Layer 3 (`0x02D49C`), pontes de turn-block
+(`0x01B852`), ancora de riders em bosses e continuacoes nativas de colisao.
+Nenhum desses arquivos conflitou com os ajustes PT-BR.
