@@ -29,6 +29,10 @@
 .PARAMETER Rom
     ROM traduzida de entrada. Padrao: <projeto>\rom\smw-ptbr.sfc
 
+.PARAMETER ZlibRoot
+    Prefixo de uma zlib instalada (include/zlib.h + lib/zlibstatic.lib).
+    Padrao: C:\smw-deps\zlib-install, usado pelo recomp-persistence-core.
+
 .EXAMPLE
     .\tools\build.ps1
 #>
@@ -36,8 +40,9 @@
 param(
     [switch]$SkipRegen,
     [switch]$Clean,
-    [string]$Version = '0.15.11-ptbr',
-    [string]$Rom
+    [string]$Version = '0.15.14-ptbr',
+    [string]$Rom,
+    [string]$ZlibRoot = 'C:\smw-deps\zlib-install'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -197,10 +202,19 @@ if ($Clean -and (Test-Path $Build)) {
 # gravada no executavel nao fiquem presas a um cache antigo de outra release.
 Write-Host ""
 Write-Host "=== configure ===" -ForegroundColor Cyan
-& $CMake -S $AsciiRepo -B $Build -G 'Visual Studio 17 2022' -A x64 `
-    "-DPython3_EXECUTABLE=$($Py.Replace('\','/'))" `
-    -DSMW_BUNDLE_FALCON_CACHE_HELPER=OFF `
+$ConfigureArgs = @(
+    "-DPython3_EXECUTABLE=$($Py.Replace('\','/'))",
+    '-DSMW_BUNDLE_FALCON_CACHE_HELPER=OFF',
     "-DSNESRECOMP_BUILD_VERSION=$Version"
+)
+if (Test-Path $ZlibRoot) {
+    $ConfigureArgs += "-DCMAKE_PREFIX_PATH=$($ZlibRoot.Replace('\','/'))"
+    $ConfigureArgs += '-DZLIB_USE_STATIC_LIBS=ON'
+    Write-Host "zlib   : $ZlibRoot (estatica)"
+} else {
+    Write-Host "zlib   : prefixo nao encontrado em $ZlibRoot" -ForegroundColor Yellow
+}
+& $CMake -S $AsciiRepo -B $Build -G 'Visual Studio 17 2022' -A x64 @ConfigureArgs
 if ($LASTEXITCODE -ne 0) { throw "configure falhou (exit $LASTEXITCODE)" }
 
 Write-Host ""

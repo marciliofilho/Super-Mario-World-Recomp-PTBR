@@ -74,11 +74,21 @@ def main():
         found.update(seen)
         if changed != text:
             updates.append((path, changed))
-    missing = required - found
+    # A ROM whose relocated code leaves a function interpreter-only has an
+    # explicit all-NULL dispatch row for it; coop_hooks.def installs the same
+    # boundary observer on that path, so the native hook is not required.
+    dispatch = '\n'.join(path.read_text(encoding='utf-8')
+                         for path in sorted(args.gen_dir.glob('dispatch*.c')))
+    covered = interpreted_coverage(dispatch, containing_entries()) if dispatch else set()
+    waived = (required & covered) - found
+    missing = required - found - covered
     if missing:
         raise SystemExit('Missing native co-op boundaries: ' + ', '.join(f'{pc:06X}' for pc in sorted(missing)))
     for path, text in updates:
         path.write_text(text, encoding='utf-8', newline='\n')
+    if waived:
+        print('Native co-op hooks: interpreter-covered sites skipped: '
+              + ', '.join(f'{pc:06X}' for pc in sorted(waived)))
     print(f'Native co-op hooks: {len(found)} compiled sites, {len(updates)} banks updated')
 
 if __name__ == '__main__':
