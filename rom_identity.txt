@@ -1,2 +1,3 @@
 rom_file = smw.sfc
-expected_sha256 = 0838e531fe22c077528febe14cb3ff7c492f1f5fa8de354192bdff7137c27f5b
+expected_crc32 = 82B20638
+expected_sha256 = f0bb0f4099f6192ed7cefeef5719e9c633d6c61f9b6279252ddf3af092f46dfa

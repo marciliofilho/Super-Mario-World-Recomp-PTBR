@@ -170,15 +170,36 @@ def dispatch_index(gen_dir):
     }
 
 
+def _patch_owners(patch):
+    owners = patch["func_match"]
+    return owners if isinstance(owners, tuple) else (owners,)
+
+
 def interpreter_only_patches(index):
-    """Block patches whose owning generated function is interpreter-only."""
+    """Block patches whose owning generated function is interpreter-only.
+
+    Multi-owner patches are skipped only when every declared owner is
+    interpreter-only; if any owner has a generated body the patch still has to
+    be installed there.
+    """
     skipped = set()
     for patch in BLOCK_PATCHES:
-        base = _VARIANT_SUFFIX.sub("", patch["func_match"])
-        entry = index.get(base)
-        if entry and entry[1]:
+        bases = [_VARIANT_SUFFIX.sub("", owner) for owner in _patch_owners(patch)]
+        entries = [index.get(base) for base in bases]
+        if entries and all(entry and entry[1] for entry in entries):
             skipped.add(patch["marker"])
     return skipped
+
+
+def aot_owner_count(patch, index):
+    """Number of declared owners that are not interpreter-only."""
+    count = 0
+    for owner in _patch_owners(patch):
+        base = _VARIANT_SUFFIX.sub("", owner)
+        entry = index.get(base)
+        if not (entry and entry[1]):
+            count += 1
+    return count
 
 
 def block_owner_matches(name, patch):
@@ -380,7 +401,8 @@ def main():
     # A function this ROM only runs through the interpreter has no generated
     # body, so its block patches cannot be installed. Report that explicitly
     # instead of failing the build or silently pretending the hook exists.
-    interpreted = interpreter_only_patches(dispatch_index(args.gen_dir))
+    dispatch = dispatch_index(args.gen_dir)
+    interpreted = interpreter_only_patches(dispatch)
 
     matched_bases = set()
     total = 0
@@ -432,8 +454,12 @@ def main():
             for p in checked_patches:
                 scoped_marker_counts[p["marker"]] += \
                     count_block_marker_in_function(generated, p)
-        expected = {p["marker"]: p.get("expected_matches", 1)
-                    for p in checked_patches}
+        expected = {}
+        for p in checked_patches:
+            if isinstance(p["func_match"], tuple):
+                expected[p["marker"]] = aot_owner_count(p, dispatch)
+            else:
+                expected[p["marker"]] = p.get("expected_matches", 1)
         bad_patches = [marker for marker, count in marker_counts.items()
                        if count != expected[marker]
                        or scoped_marker_counts[marker] != expected[marker]]
