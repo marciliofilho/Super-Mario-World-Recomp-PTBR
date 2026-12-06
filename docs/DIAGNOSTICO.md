@@ -565,9 +565,9 @@ expected_sha256 = f0bb0f40...46dfa
 ```
 
 O `recomp-persistence-core` exige **ZLIB >= 1.2.9**. Como nao ha vcpkg no
-ambiente, foi compilada uma zlib estatica em `C:\smw-deps\zlib-install`
-(zlib 1.3.1, VS 2022 x64) e o `build.ps1` ganhou o parametro `-ZlibRoot`
-(padrao nesse caminho), configurando `CMAKE_PREFIX_PATH` e
+ambiente, foi compilada uma zlib estatica 1.3.1 (VS 2022 x64) e o `build.ps1`
+ganhou o parametro `-ZlibRoot`, que por padrao aponta para
+`<projeto>\deps\zlib-install` e configura `CMAKE_PREFIX_PATH` e
 `ZLIB_USE_STATIC_LIBS=ON`. O executavel nao depende de `zlib.dll`.
 
 ### 17.3 Falcon multi-dono e hooks de co-op LLE
@@ -591,3 +591,24 @@ presentes.
 Plataformas giratorias, crusher Layer 3 (`0x02D49C`), pontes de turn-block
 (`0x01B852`), ancora de riders em bosses e continuacoes nativas de colisao.
 Nenhum desses arquivos conflitou com os ajustes PT-BR.
+
+---
+
+## 18. Mudanca do projeto para `D:\OpenCode\SuperMarioWorldPTBR`
+
+* Data: 06/12/2026.
+* O projeto deixou `C:\Users\Usuario\Documents\Projeto Padrão` e agora vive em
+  `D:\OpenCode\SuperMarioWorldPTBR`, que e a **raiz do repositorio**.
+* O caminho e ASCII e sem espacos, entao o build **nao usa mais a junction**
+  `C:\smw-ptbr`; ela foi removida. O `build.ps1` mantem a junction apenas como
+  fallback para clones em caminhos com acento.
+* Dados locais que nao entram no git:
+  * `rom/` — ROM stock, patch IPS e ROM traduzida;
+  * `saves/` — saves do usuario preservados;
+  * `deps/zlib-install/` — zlib estatica usada pelo `recomp-persistence-core`;
+  * `_backup/docs-repo-pre-delete.bundle` — historico do antigo repositorio de
+    docs (apagado no GitHub).
+* O `.gitignore` passou a cobrir `rom/`, `deps/`, `_backup/` e `saves/`.
+* O `build.ps1` procura a zlib em `<projeto>\deps\zlib-install` por padrao.
+* O registro do Port Keeper (`port-sync.repos.json`) aponta para o novo clone e
+  para `D:\OpenCode\SuperMarioWorldPTBR\tools\build.ps1`.
