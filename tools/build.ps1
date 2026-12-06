@@ -31,7 +31,7 @@
 
 .PARAMETER ZlibRoot
     Prefixo de uma zlib instalada (include/zlib.h + lib/zlibstatic.lib).
-    Padrao: C:\smw-deps\zlib-install, usado pelo recomp-persistence-core.
+    Padrao: <projeto>\deps\zlib-install, usado pelo recomp-persistence-core.
 
 .EXAMPLE
     .\tools\build.ps1
@@ -42,13 +42,14 @@ param(
     [switch]$Clean,
     [string]$Version = '0.15.14-ptbr',
     [string]$Rom,
-    [string]$ZlibRoot = 'C:\smw-deps\zlib-install'
+    [string]$ZlibRoot
 )
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $Proj = Split-Path -Parent $PSScriptRoot
+if (-not $ZlibRoot) { $ZlibRoot = Join-Path $Proj 'deps\zlib-install' }
 # Duas organizacoes sao aceitas:
 #   1. o script vive no proprio repo do port  -> $Proj e o repo;
 #   2. o script vive num diretorio de projeto -> o clone fica em
