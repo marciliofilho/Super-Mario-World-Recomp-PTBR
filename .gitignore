@@ -80,3 +80,7 @@ rom/
 deps/
 _backup/
 saves/
+.cache/
+
+# Relatorio gerado ao rodar o executavel
+last_run_report.json

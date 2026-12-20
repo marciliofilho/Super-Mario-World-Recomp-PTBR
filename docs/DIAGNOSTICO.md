@@ -612,3 +612,78 @@ Nenhum desses arquivos conflitou com os ajustes PT-BR.
 * O `build.ps1` procura a zlib em `<projeto>\deps\zlib-install` por padrao.
 * O registro do Port Keeper (`port-sync.repos.json`) aponta para o novo clone e
   para `D:\OpenCode\SuperMarioWorldPTBR\tools\build.ps1`.
+
+---
+
+## 19. Sincronizacao com o upstream v0.15.17 (host compartilhado)
+
+* Data: 20/12/2026.
+* Merge `ce172a6` do upstream **v0.15.17** (38 commits: 0.15.15, 0.15.16 e
+  0.15.17) no branch `ptbr`.
+* Submodulos: `snesrecomp` `5361c53` -> `72c9356` e `recomp-ui` `c5ed585` ->
+  `5faf8cd`; novos shared cores `recomp-audio-core`, `recomp-compression-core`
+  e `recomp-presentation-core`.
+* Tag de seguranca: `pre-sync-20261220-0121`.
+* Release: `v0.15.17-ptbr`.
+
+### 19.1 Conflitos resolvidos
+
+* `README.md`: mantido o bloco PT-BR no topo e o conteudo novo do upstream
+  abaixo.
+* `rom_identity.txt`: mantidos `expected_crc32 = 82B20638` e o SHA-256 PT-BR,
+  acrescentando `game_id = super-mario-world-us` do upstream.
+* `src/main.c`: adotada a versao do upstream. O arquivo passou de 3158 para
+  184 linhas; o host compartilhado assumiu config, launcher, mods, ROM e
+  entrada.
+
+### 19.2 Nova arquitetura (host compartilhado)
+
+O port agora usa `snesrecomp_desktop_main`, com o `main.c` descrevendo apenas a
+identidade do jogo (`SnesDesktopHostGame`). Foram removidos do repositorio
+`src/config.c/.h`, `src/foreign_controller.c/.h`, `src/mod_audio.c/.h`,
+`src/opengl.c`, `third_party/gl_core` e os pacotes SDL2 NuGet.
+
+Consequencias para o PT-BR:
+
+* A verificacao da ROM usa `rom_identity.txt` (nosso CRC/SHA) via
+  `snesrecomp_rom_identity.h`, entao a identidade PT-BR continua efetiva.
+* A inicializacao de mods e do launcher e feita pelo host usando essa mesma
+  identidade.
+* O ajuste "teclado sempre ativo para P1 mesmo com controle" **nao existe no
+  host compartilhado**: `PollLocalControls` so le o teclado quando o assento
+  esta em Teclado (`player_src == 1`). Como o `snesrecomp` e submodulo do
+  upstream, esse comportamento nao foi reaplicado neste fork.
+
+### 19.3 Novo sistema de build
+
+O pipeline antigo (`tools/regen.sh` + CMake direto) foi substituido por
+`snesrecomp/tools/build_game.py` (dirigido por `title.json`) e
+`package_game.py`. Consequencias:
+
+* **MinGW GCC/G++ obrigatorio no Windows**; o MSVC e rejeitado no configure.
+  Instalado o WinLibs GCC 16.2.0 (UCRT, POSIX) via winget
+  (`BrechtSanders.WinLibs.POSIX.UCRT`).
+* O `build_game.py` recusa `build/` e cache no drive C:.
+* O `recomp-persistence-core` continua exigindo ZLIB >= 1.2.9; foi compilada
+  zlib 1.3.1 com MinGW em `deps/zlib-mingw` e o `build.ps1` a injeta via
+  `--define`.
+* A versao do executavel vem de `VERSION`; o `build.ps1 -Version` grava o valor
+  apenas durante o build e o restaura depois.
+* O `tools/build.ps1` foi reescrito como wrapper do `build_game.py`.
+
+### 19.4 Mods desligados e capa original
+
+* Os pacotes do catalogo declaram o SHA da ROM stock, nao o da traduzida. Sem
+  `state.toml`, os defaults (widescreen e diagnostico ligados) faziam o plano
+  de mods ser rejeitado. A release leva um `state.toml` com **todas as features
+  desligadas**.
+* O novo `SnesGame.cmake` exige uma capa (`FATAL_ERROR` se faltar). Foi gerada
+  uma capa **original** (`recomp/launcher/boxart.tga`), sem arte, personagens
+  ou logotipos da Nintendo: fundo em gradiente, titulo nominativo e selo PT-BR.
+
+### 19.5 Validacao
+
+* Build completo pelo novo pipeline (regen + compilacao MinGW): exit 0.
+* Execucao headless com a ROM traduzida por 300 frames (`--exit-at-frame`):
+  exit 0, `SnesInit` ok e 72,2% dos ciclos do S-CPU em codigo nativo.
+* O flag `--benchmark` antigo nao existe mais no host novo.

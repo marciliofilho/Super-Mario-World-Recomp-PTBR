@@ -11,8 +11,8 @@ ajustes de teclado para o jogador 1.
 
 ## Download (Windows x64)
 
-Release: [`v0.15.14-ptbr`](https://github.com/marciliofilho/Super-Mario-World-Recomp-PTBR/releases/tag/v0.15.14-ptbr)
-(base upstream **0.15.14**).
+Release: [`v0.15.17-ptbr`](https://github.com/marciliofilho/Super-Mario-World-Recomp-PTBR/releases/tag/v0.15.17-ptbr)
+(base upstream **0.15.17**).
 
 O zip contém apenas o executável, `assets/`, `mods/`, `config.ini`,
 `keybinds.ini` e `LEIA-ME.txt` — **não** inclui ROM nem patch. Para jogar,

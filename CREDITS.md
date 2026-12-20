@@ -23,8 +23,8 @@ redistribuição. Este fork mantém a mesma licença — ver [`LICENSE`](LICENSE
 - Branch principal do port: `ptbr`
 - Notas do port: [`PTBR.md`](PTBR.md)
 - Build para Windows x64: release
-  [`v0.15.14-ptbr`](https://github.com/marciliofilho/Super-Mario-World-Recomp-PTBR/releases/tag/v0.15.14-ptbr)
-  — base upstream 0.15.14, apenas executável e assets, sem ROM nem patch
+  [`v0.15.17-ptbr`](https://github.com/marciliofilho/Super-Mario-World-Recomp-PTBR/releases/tag/v0.15.17-ptbr)
+  — base upstream 0.15.17, apenas executável e assets, sem ROM nem patch
 
 ## Tradução
 
@@ -46,6 +46,10 @@ Estes arquivos não existem no upstream e foram criados para o port PT-BR:
 - `docs/DIAGNOSTICO.md` — diagnóstico técnico do pipeline
 - `tools/apply_ips.ps1` — aplicação do patch de tradução
 - `tools/build.ps1` — pipeline reprodutível de build
+- `recomp/launcher/boxart.tga` — capa original do launcher (arte própria: fundo
+  em gradiente, título nominativo e selo PT-BR). **Não** usa arte, personagens,
+  logotipos ou marcas da Nintendo; substitui a capa oficial que foi removida
+  por direitos autorais.
 
 ## O que não está incluído
 
