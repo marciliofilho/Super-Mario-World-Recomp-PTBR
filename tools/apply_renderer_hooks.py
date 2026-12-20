@@ -26,7 +26,7 @@ LLE_COVERED_PCS = frozenset({0x029B0C, 0x029B12})
 MARKER = '/*SMW-HOST*/'
 def apply(text):
     if '/*WS-' in text:
-        raise SystemExit('Legacy widescreen hooks found; regenerate with tools/regen.sh --stock before building')
+        raise SystemExit('Legacy widescreen hooks found; regenerate with snesrecomp/tools/regen_project.py --project-root . before building')
     # Replace our old hook text when rebuilding, preserving generator lines.
     text = re.sub(r'^[ \t]*/\*SMW-HOST\*/ \{[^\n]* \}\r?\n', '', text, flags=re.M)
     text = re.sub(r' /\*SMW-HOST\*/ \{[^\n]*? \}', '', text)
@@ -103,7 +103,7 @@ def main():
     args = parser.parse_args()
     found = set()
     paths = sorted(Path(args.gen_dir).glob('*.c'))
-    if not paths: raise SystemExit('No generated banks; run tools/regen.sh first')
+    if not paths: raise SystemExit('No generated banks; run snesrecomp/tools/regen_project.py --project-root . first')
     updates = []
     for path in paths:
         text = path.read_text(encoding='utf-8')
