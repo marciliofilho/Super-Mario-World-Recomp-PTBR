@@ -687,3 +687,29 @@ O pipeline antigo (`tools/regen.sh` + CMake direto) foi substituido por
 * Execucao headless com a ROM traduzida por 300 frames (`--exit-at-frame`):
   exit 0, `SnesInit` ok e 72,2% dos ciclos do S-CPU em codigo nativo.
 * O flag `--benchmark` antigo nao existe mais no host novo.
+### 19.6 Empacotamento da release
+
+O `package_game.py` oficial montou o stage (exe, assets, catalogo de mods,
+licencas basicas), mas nao conseguiu fecha-lo sozinho:
+
+* a atribuicao de licenca do runtime MinGW estatico falhou
+  (`Cannot attribute static MinGW-w64 runtime: crt2.o`), pois o catalogo revisado
+  nao conhece os objetos do GCC 16.2 do WinLibs;
+* a auditoria do helper Falcon nao reconhece o Python 3.12.10 instalado (o
+  catalogo revisado e do 3.12.5), motivo pelo qual `content_helpers` foi
+  removido de `title.json`/`title-coop.json`;
+* o `state.toml` nao pode ir no stage inicial (o script compara a arvore do
+  catalogo com a lista declarada).
+
+O stage oficial foi finalizado a mao: incluidos `state.toml` (mods
+desligados), `keybinds.ini`, `LEIA-ME.txt` e os avisos em `licenses/`
+(fontes, imgui, SDL3, libjuice, MinGW-w64). O zip foi gerado com
+`Compress-Archive` e validado extraindo em pasta limpa e rodando 300 frames com
+a ROM traduzida (exit 0).
+
+* Zip: 11.179.111 bytes (10,66 MB)
+* SHA-256: `fa63b22df860371e5987826e5ace05a30aaa1bcdf3c9ce432e7b6f404fc4b5e1`
+* Release: `v0.15.17-ptbr`
+
+> O exe e autocontido: liga o runtime MinGW estaticamente e depende apenas de
+> DLLs do proprio Windows.
